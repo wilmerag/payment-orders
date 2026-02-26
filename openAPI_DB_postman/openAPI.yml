@@ -1,0 +1,189 @@
+openapi: 3.0.3
+info:
+  title: Payment Order API
+  version: 1.0.0
+  description: API derived from PaymentOrderService.wsdl and sample XML payloads.
+servers:
+  - url: http://localhost:8080
+paths:
+  /payment-initiation/payment-orders:
+    post:
+      summary: Submit a new payment order.
+      operationId: submitPaymentOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitPaymentOrderRequest"
+      responses:
+        "201":
+          description: Payment order created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitPaymentOrderResponse"
+  /payment-initiation/payment-orders/{id}:
+    get:
+      summary: Get a payment order by id.
+      operationId: getPaymentOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payment order found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetPaymentOrderResponse"
+        "404":
+          description: Payment order not found.
+  /payment-initiation/payment-orders/{id}/status:
+    get:
+      summary: Get payment order status.
+      operationId: getPaymentOrderStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payment order status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetPaymentOrderStatusResponse"
+        "404":
+          description: Payment order not found.
+components:
+  schemas:
+    SubmitPaymentOrderRequest:
+      type: object
+      required:
+        - externalReference
+        - debtorAccount
+        - creditorAccount
+        - instructedAmount
+        - requestedExecutionDate
+      properties:
+        externalReference:
+          type: string
+          maxLength: 100
+          example: EXT-123456
+        debtorAccount:
+          $ref: "#/components/schemas/Account"
+        creditorAccount:
+          $ref: "#/components/schemas/Account"
+        instructedAmount:
+          $ref: "#/components/schemas/InstructedAmount"
+        remittanceInformation:
+          type: string
+          maxLength: 500
+          example: Invoice payment
+        requestedExecutionDate:
+          type: string
+          format: date
+          example: 2024-02-25
+    SubmitPaymentOrderResponse:
+      type: object
+      required:
+        - id
+        - externalId
+        - status
+        - statusDate
+      properties:
+        id:
+          type: string
+          example: PO-a1b2c3d4
+        externalId:
+          type: string
+          example: EXT-123456
+        status:
+          type: string
+          example: PENDING
+        statusDate:
+          type: string
+          format: date-time
+          example: 2024-02-25T10:30:00Z
+    GetPaymentOrderResponse:
+      type: object
+      required:
+        - id
+        - externalId
+        - debtorAccount
+        - creditorAccount
+        - instructedAmount
+        - description
+        - status
+        - statusDate
+      properties:
+        id:
+          type: string
+          example: PO-a1b2c3d4
+        externalId:
+          type: string
+          example: EXT-123456
+        debtorAccount:
+          $ref: "#/components/schemas/Account"
+        creditorAccount:
+          $ref: "#/components/schemas/Account"
+        instructedAmount:
+          $ref: "#/components/schemas/InstructedAmount"
+        description:
+          type: string
+          example: Invoice payment
+        status:
+          type: string
+          example: COMPLETED
+        statusDate:
+          type: string
+          format: date-time
+          example: 2024-02-25T10:35:00Z
+    GetPaymentOrderStatusResponse:
+      type: object
+      required:
+        - paymentOrderId
+        - status
+        - lastUpdate
+      properties:
+        paymentOrderId:
+          type: string
+          example: PO-a1b2c3d4
+        status:
+          type: string
+          example: PENDING
+        lastUpdate:
+          type: string
+          format: date-time
+          example: 2024-02-25T10:35:00Z
+    Account:
+      type: object
+      required:
+        - iban
+      properties:
+        iban:
+          type: string
+          maxLength: 34
+          example: EC12DEBTOR
+    InstructedAmount:
+      type: object
+      required:
+        - amount
+        - currency
+      properties:
+        amount:
+          type: number
+          format: decimal
+          minimum: 0.01
+          example: 150.75
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          example: USD

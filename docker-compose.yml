@@ -1,0 +1,58 @@
+#version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: payment-order-postgres
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      DB_SCHEMA: paymentorder
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
+      - ./docker/init-schema.sql:/docker-entrypoint-initdb.d/01-init-schema.sql.template
+      - ./docker/init-tables.sql:/docker-entrypoint-initdb.d/02-init-tables.sql.template
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - payment-network
+
+  payment-order-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payment-order-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: postgres
+      DB_SCHEMA: paymentorder
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - payment-network
+    command: >
+      java -jar app.jar
+      --spring.datasource.url=jdbc:postgresql://postgres:5432/postgres?currentSchema=paymentorder
+      --spring.datasource.username=postgres
+      --spring.datasource.password=postgres
+
+volumes:
+  postgres-data:
+    driver: local
+
+networks:
+  payment-network:
+    driver: bridge

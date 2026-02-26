@@ -1,0 +1,35 @@
+# Exclude Maven build outputs
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Exclude IDE files
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+*.swp
+*.bak
+*~
+
+# Exclude OS files
+.DS_Store
+Thumbs.db
+
+# Exclude logs
+*.log
+logs/
+
+# Exclude test outputs
+*.class
+
+# Exclude JaCoCo
+*.exec
+
+# Exclude Checkstyle cache
+.checkstyle-cache
+
+# Exclude SpotBugs
+spotbugsXml.xml

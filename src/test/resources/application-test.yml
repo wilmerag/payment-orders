@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:15:///payment_orders_db?TC_IMAGE_TAG=15-alpine
+    username: test
+    password: test
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+
+        show_sql: false
+        format_sql: true
+
+logging:
+  level:
+    root: INFO
+    com.bank.payment: DEBUG
+    org.testcontainers: INFO
+    org.hibernate.SQL: DEBUG
